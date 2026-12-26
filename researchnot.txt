@@ -1,0 +1,33 @@
+Finding 1:
+Intense cat meows reach up to 4000Hz.
+Relaxed repeated meows stay below 2000Hz.
+Pitch height tells us about cat's emotional intensity.
+
+Finding 2:
+Meow duration varies by emotion:
+- Short meows (1-2 sec) = single sharp call
+- Medium meows (2-3 sec) = intense/angry
+- Long recordings (14+ sec) = repeated comfort calls
+
+Pitch pattern also differs:
+- Angry: jagged, reaches 4000Hz
+- Comfort: smooth, stays below 2000Hz
+- Single call: smooth curve, rises then falls
+
+Finding 3:
+Average pitch measurement:
+- Intense/angry meows: ~800 Hz average
+- Comfort/relaxed meows: ~449 Hz average
+
+Comfort meows are 44% lower in pitch than intense meows.
+This proves pitch is a reliable indicator of cat emotion.
+
+Finding 4 - FINAL RESULT:
+Bar chart comparison shows:
+- Intense meows: 807.83 Hz (highest pitch)
+- Single meows: 793.79 Hz (medium pitch)
+- Comfort meows: 449.15 Hz (lowest pitch)
+
+Conclusion: Cat emotion is detectable through average pitch.
+Lower pitch = comfort. Higher pitch = intensity/anger.
+

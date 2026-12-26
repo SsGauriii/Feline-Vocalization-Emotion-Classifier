@@ -1,0 +1,76 @@
+# ============================================
+# STEP 1 — EXPLORE YOUR DATA
+# Goal: Load one audio file and SEE what it looks like
+# Run this first to make sure everything is working
+# ============================================
+
+# These are libraries — pre-written tools we use
+import librosa                    # reads audio files
+import librosa.display            # helps draw audio
+import matplotlib.pyplot as plt   # draws graphs
+import numpy as np                # handles numbers
+
+# ---- LOAD ONE AUDIO FILE ----
+# librosa.load() reads the .wav file
+# audio = the sound as a list of numbers
+# sr = sample rate (how many numbers per second, usually 22050)
+
+audio, sr = librosa.load("data/hungry/meow1.wav")
+
+# Let's see what we got
+print("=== AUDIO INFO ===")
+print("Type:", type(audio))          # numpy array
+print("Length:", len(audio))         # number of samples
+print("Sample Rate:", sr)            # samples per second
+print("Duration:", len(audio)/sr, "seconds")  # total time
+print("First 10 numbers:", audio[:10])  # peek at the data
+# These numbers are tiny (between -1 and 1)
+# They represent how loud the sound is at each moment
+
+
+# ---- DRAW THE SOUND WAVE ----
+# This shows you the meow as a wave (like what you see in music apps)
+
+plt.figure(figsize=(12, 4))         # set graph size
+plt.title("Cat Meow - Sound Wave")  # title
+
+librosa.display.waveshow(audio, sr=sr, color="orange")
+
+plt.xlabel("Time (seconds)")        # x axis = time
+plt.ylabel("Amplitude")             # y axis = loudness
+plt.tight_layout()
+plt.savefig("output_wave.png")      # save the graph as image
+plt.show()
+print("Wave graph saved as output_wave.png")
+
+
+# ---- DRAW THE SPECTROGRAM ----
+# A spectrogram shows FREQUENCY over TIME
+# Think of it as a heatmap of the sound
+# Bright = loud, Dark = quiet
+# This is what the AI actually "sees"
+
+plt.figure(figsize=(12, 4))
+plt.title("Cat Meow - Spectrogram (what AI sees)")
+
+# Convert audio to spectrogram
+spectrogram = librosa.amplitude_to_db(
+    abs(librosa.stft(audio)),   # stft breaks sound into frequencies
+    ref=np.max
+)
+
+librosa.display.specshow(spectrogram, sr=sr, x_axis='time', y_axis='hz')
+plt.colorbar(format='%+2.0f dB')   # color bar showing intensity
+plt.tight_layout()
+plt.savefig("output_spectrogram.png")
+plt.show()
+print("Spectrogram saved as output_spectrogram.png")
+
+# ============================================
+# WHAT YOU LEARNED FROM THIS FILE:
+# - Audio is just a list of numbers
+# - We can draw it as a wave
+# - We can draw it as a spectrogram
+# - Different meows will look DIFFERENT visually
+# That's how AI will tell them apart!
+# ============================================

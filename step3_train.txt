@@ -1,0 +1,156 @@
+# ============================================
+# STEP 3 — TRAIN THE AI MODEL
+# Goal: Teach the AI to recognize cat emotions
+# This is the actual "training" part!
+# ============================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import pickle   # saves the trained model to a file
+
+# ---- LOAD YOUR DATA ----
+# These were saved by step2_features.py
+X = np.load("features.npy", allow_pickle=True)   # features (numbers)
+y = np.load("labels.npy", allow_pickle=True)     # labels (emotions)
+
+print("=== DATA LOADED ===")
+print("Total samples:", len(X))
+print("Features per sample:", X.shape[1])
+print("Emotions:", np.unique(y))
+
+
+# ---- SPLIT DATA INTO TRAIN AND TEST ----
+# Very important step!
+# We hide 20% of data from AI during training
+# Later we use that 20% to TEST if AI really learned
+
+# test_size=0.2 means 20% for testing, 80% for training
+# random_state=42 means the split is same every time you run
+# (42 is just a tradition in ML, any number works!)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42
+)
+
+print("\n=== DATA SPLIT ===")
+print("Training samples:", len(X_train))   # AI will learn from these
+print("Testing samples:", len(X_test))     # AI will be tested on these
+print("AI has NEVER seen the test samples during training!")
+
+
+# ---- CHOOSE YOUR ALGORITHM ----
+# We use Random Forest — a collection of decision trees
+# Think of it like asking 100 experts and taking majority vote
+#
+# How one decision tree thinks:
+#   Is pitch > 500Hz?
+#     YES → Is it short? YES → "angry"
+#     NO  → Is it long?  YES → "hungry"
+#
+# Random Forest = 100 such trees voting together
+# More trees = usually more accurate
+
+model = RandomForestClassifier(
+    n_estimators=100,   # 100 decision trees
+    random_state=42     # same result every run
+)
+
+
+# ---- TRAIN THE MODEL ----
+# This is where learning actually happens
+# fit() = show the AI examples and let it learn
+
+print("\n=== TRAINING STARTED ===")
+print("Teaching AI with", len(X_train), "meow examples...")
+
+model.fit(X_train, y_train)
+# Internally the AI is:
+# 1. Looking at features of each meow
+# 2. Looking at its label (hungry/angry/happy)
+# 3. Finding patterns that connect features → labels
+# 4. Building 100 decision trees
+
+print("✅ Training complete!")
+
+
+# ---- TEST THE MODEL ----
+# Now ask AI to predict emotions for test data
+# AI has NEVER seen these before
+
+print("\n=== TESTING THE MODEL ===")
+y_predicted = model.predict(X_test)
+# y_predicted = what AI thinks the emotions are
+# y_test = what they actually are
+
+# Compare predictions vs reality
+accuracy = accuracy_score(y_test, y_predicted)
+print(f"Accuracy: {accuracy * 100:.2f}%")
+# If this says 85% → AI got 85 out of 100 correct
+
+
+# ---- DETAILED REPORT ----
+# Shows accuracy for each emotion separately
+print("\n=== DETAILED RESULTS ===")
+print(classification_report(y_test, y_predicted))
+# This shows:
+#   precision = when AI says "hungry", how often is it right?
+#   recall = of all actual hungry meows, how many did AI find?
+#   f1-score = balance between precision and recall
+
+
+# ---- CONFUSION MATRIX ----
+# A table showing where AI gets confused
+# Example: AI said "angry" but it was actually "hungry"
+
+emotions = ["hungry", "angry", "happy"]
+cm = confusion_matrix(y_test, y_predicted, labels=emotions)
+
+plt.figure(figsize=(8, 6))
+plt.title("Confusion Matrix\n(Where does AI get confused?)")
+
+# Draw the matrix as a colored grid
+plt.imshow(cm, cmap="YlOrRd")
+plt.colorbar()
+
+# Add labels
+plt.xticks(range(len(emotions)), emotions, rotation=45)
+plt.yticks(range(len(emotions)), emotions)
+plt.xlabel("AI's Prediction")
+plt.ylabel("Actual Emotion")
+
+# Add numbers inside each cell
+for i in range(len(emotions)):
+    for j in range(len(emotions)):
+        plt.text(j, i, str(cm[i][j]),
+                ha='center', va='center',
+                fontsize=14, fontweight='bold',
+                color='black')
+
+plt.tight_layout()
+plt.savefig("confusion_matrix.png")
+plt.show()
+print("Confusion matrix saved!")
+
+
+# ---- SAVE THE TRAINED MODEL ----
+# So you don't have to retrain every time
+with open("cat_model.pkl", "wb") as f:
+    pickle.dump(model, f)
+
+print("\n✅ Model saved as cat_model.pkl")
+print("Run step4_predict.py to test with a new meow!")
+
+# ============================================
+# WHAT YOU LEARNED:
+# - Split data: 80% train, 20% test (NEVER mix them!)
+# - model.fit() = training (AI learns patterns)
+# - model.predict() = testing (AI guesses)
+# - accuracy_score() = how well AI did
+# - confusion matrix shows WHERE AI makes mistakes
+# - This is YOUR model, YOUR accuracy, YOUR research!
+# ============================================

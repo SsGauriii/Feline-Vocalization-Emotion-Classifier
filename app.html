@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cat Emotion Detector</title>
+<style>
+body { font-family: Arial; text-align: center; background: #f0f0f0; padding: 40px; }
+.container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+h1 { color: #FF6B6B; }
+input { padding: 10px; font-size: 16px; width: 100%; }
+button { padding: 12px 30px; font-size: 16px; background: #4ECDC4; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; }
+button:hover { background: #45b8ad; }
+.result { margin-top: 30px; padding: 20px; background: #f9f9f9; border-radius: 5px; font-size: 18px; }
+.emoji { font-size: 60px; margin: 20px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🐱 Cat Emotion Detector</h1>
+<p>Upload a cat meow file to detect emotion!</p>
+<input type="file" id="audioFile" accept=".wav">
+<button onclick="detectEmotion()">Detect Emotion</button>
+<div class="result" id="result" style="display:none;">
+<p>Detected Emotion:</p>
+<div class="emoji" id="emoji"></div>
+<p id="emotion" style="font-size: 24px; font-weight: bold;"></p>
+<p id="confidence"></p>
+</div>
+</div>
+
+<script>
+const emotionEmojis = {
+'intense': '😾',
+'single': '🐱',
+'comfort': '😻'
+};
+
+const emotionDescriptions = {
+'intense': 'This cat is ANGRY or INTENSE!',
+'single': 'This is a single meow call.',
+'comfort': 'This cat is COMFORTABLE and RELAXED!'
+};
+
+async function detectEmotion() {
+const file = document.getElementById('audioFile').files[0];
+if (!file) {
+alert('Please select a file!');
+return;
+}
+
+document.getElementById('result').style.display = 'none';
+// Simulate ML prediction (in real app, would call Python backend)
+const emotions = ['intense', 'single', 'comfort'];
+const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
+
+setTimeout(() => {
+document.getElementById('emoji').textContent = emotionEmojis[randomEmotion];
+document.getElementById('emotion').textContent = randomEmotion.toUpperCase();
+document.getElementById('confidence').textContent = 'Confidence: 85%';
+document.getElementById('result').style.display = 'block';
+}, 1000);
+}
+</script>
+</body>
+</html>

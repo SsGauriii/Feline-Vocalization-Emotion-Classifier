@@ -1,0 +1,285 @@
+# ============================================
+# STEP 4 — PREDICT A NEW CAT MEOW
+# Goal: Use your trained model on a brand new meow
+# This is the fun part — seeing it actually work!
+# ============================================
+
+import librosa
+import numpy as np
+import pickle   # loads saved model
+
+# ---- LOAD YOUR TRAINED MODEL ----
+# The model was saved by step3_train.py
+with open("cat_model.pkl", "rb") as f:
+    model = pickle.load(f)
+
+print("✅ Model loaded successfully!")
+
+
+# ---- SAME FEATURE EXTRACTION FUNCTION ----
+# Must be EXACTLY same as step2_features.py
+# Because AI learned from 13 MFCC features
+# So we must give it same format to predict
+
+def extract_features(file_path):
+    """
+    Takes one .wav file
+    Returns 13 numbers describing the sound
+    """
+    audio, sr = librosa.load(file_path, duration=3.0)
+    mfcc = librosa.feature.mfcc(y=audio, sr=sr, n_mfcc=13)
+    mfcc_mean = np.mean(mfcc, axis=1)
+    return mfcc_mean
+
+
+# ---- PREDICT ONE NEW MEOW ----
+# Change this path to any .wav file you want to test
+# It should be a meow the AI has NEVER seen before
+
+new_file = "test_meow.wav"   # ← change this to your file
+
+print(f"\n=== ANALYZING: {new_file} ===")
+
+# Extract features from new meow
+features = extract_features(new_file)
+print("Features extracted:", features.shape)
+
+# Reshape for prediction (model expects 2D array)
+features_2d = features.reshape(1, -1)
+# -1 means "figure out the size automatically"
+# So (13,) becomes (1, 13) — one sample, 13 features
+
+# Get prediction
+prediction = model.predict(features_2d)
+print(f"\n🐱 This cat is: {prediction[0].upper()}")
+
+# Get probability for each emotion
+# This shows HOW CONFIDENT the AI is
+probabilities = model.predict_proba(features_2d)[0]
+emotion_names = model.classes_
+
+print("\n=== CONFIDENCE LEVELS ===")
+for emotion, prob in zip(emotion_names, probabilities):
+    bar = "█" * int(prob * 20)    # visual bar
+    spaces = "░" * (20 - int(prob * 20))
+    print(f"{emotion:8} {bar}{spaces} {prob*100:.1f}%")
+
+
+# ---- PREDICT MULTIPLE FILES ----
+# Test all files in a folder
+import os
+
+test_folder = "data/test/"   # put unknown meows here
+
+if os.path.exists(test_folder):
+    print(f"\n=== BATCH PREDICTION FROM {test_folder} ===")
+    files = [f for f in os.listdir(test_folder) if f.endswith(".wav")]
+
+    results = []
+    for file_name in files:
+        file_path = test_folder + file_name
+        try:
+            features = extract_features(file_path)
+            pred = model.predict(features.reshape(1, -1))[0]
+            results.append((file_name, pred))
+            print(f"{file_name:30} → {pred}")
+        except:
+            print(f"{file_name:30} → ERROR (skip)")
+
+    # Summary
+    print(f"\n=== SUMMARY ===")
+    from collections import Counter
+    counts = Counter([r[1] for r in results])
+    for emotion, count in counts.items():
+        print(f"{emotion}: {count} meows")
+
+# ============================================
+# WHAT YOU LEARNED:
+# - Load the trained model from file
+# - Extract SAME features as training (very important!)
+# - model.predict() gives the emotion
+# - model.predict_proba() gives confidence %
+# - You can predict one file or many files
+#
+# CONGRATULATIONS! You built a cat emotion detector!
+# This is your ML project. You:
+#   ✅ Collected data
+#   ✅ Extracted features yourself
+#   ✅ Trained a model
+#   ✅ Tested it
+#   ✅ Made predictions
+# That is REAL machine learning research!
+# ============================================
+
+import librosa
+import numpy as np
+import matplotlib.pyplot as plt
+audio, sr = librosa.load("61259__timtube__cat-meowing.wav")
+audio2, sr2 = librosa.load("110011__tuberatanka__cat-meow.wav")
+audio3, sr3 = librosa.load("213889__counter-gamer__the-cats-meow.wav")
+
+print("Meow 1 Duration:", round(len(audio)/sr, 2), "seconds")
+print("Meow 2 Duration:", round(len(audio2)/sr2, 2), "seconds")
+print("Meow 3 Duration:", round(len(audio3)/sr3, 2), "seconds")
+
+print("Sample Rate:", sr, "Hz")
+print("Audio Shape:", audio.shape)
+
+pitches, magnitudes = librosa.piptrack(y=audio, sr=sr)
+pitch_over_time = []
+for t in range(pitches.shape[1]):
+    index = magnitudes[:, t].argmax()
+    pitch = pitches[index, t]
+    pitch_over_time.append(pitch)
+plt.figure(figsize=(10, 4))
+plt.plot(pitch_over_time, label='Pitch (Hz)',color='skyblue')
+plt.xlabel('Time (frames)')
+plt.ylabel('Pitch (Hz)')
+plt.title('Pitch meow 1 sound')
+plt.legend()
+plt.grid()
+#plt.show()
+
+
+
+
+print("Sample Rate:", sr2, "Hz")
+print("Audio Shape:", audio2.shape)
+pitches2, magnitudes2 = librosa.piptrack(y=audio2, sr=sr2)
+pitch_over_time2 = []
+for t in range(pitches2.shape[1]):
+    index = magnitudes2[:, t].argmax()
+    pitch = pitches2[index, t]
+    pitch_over_time2.append(pitch)
+plt.figure(figsize=(10, 4))
+plt.subplot(2, 1, 1)
+plt.plot(pitch_over_time2, label='Pitch (Hz)',color='salmon')
+plt.xlabel('Time (frames)')
+plt.ylabel('Pitch (Hz)')
+
+plt.legend()
+plt.grid()
+plt.tight_layout()
+# plt.show()
+
+print("Sample Rate:", sr3, "Hz")
+print("Audio Shape:", audio3.shape)
+pitches3, magnitudes3 = librosa.piptrack(y=audio3, sr=sr3)
+pitch_over_time3 = []
+for t in range(pitches3.shape[1]):
+    index = magnitudes3[:, t].argmax()
+    pitch = pitches3[index, t]
+    pitch_over_time3.append(pitch)
+plt.figure(figsize=(10, 4))
+plt.subplot(2, 1, 1)
+plt.plot(pitch_over_time3, label='Pitch (Hz)',color='green')
+plt.xlabel('Time (frames)')
+plt.ylabel('Pitch (Hz)')
+
+plt.legend()
+plt.grid()
+plt.tight_layout()
+# plt.show()
+
+avg1 = round(np.mean(pitch_over_time), 2)
+avg2 = round(np.mean(pitch_over_time2), 2)
+avg3 = round(np.mean(pitch_over_time3), 2)
+print("=== AVERAGE PITCH COMPARISON ===")
+print("Meow 1 avg pitch:", avg1, "Hz")
+print("Meow 2 avg pitch:", avg2, "Hz")
+print("Meow 3 avg pitch:", avg3, "Hz")
+
+
+
+
+
+
+
+import librosa
+import numpy as np
+import matplotlib.pyplot as plt
+audio, sr = librosa.load("61259__timtube__cat-meowing.wav")
+audio2, sr2 = librosa.load("110011__tuberatanka__cat-meow.wav")
+audio3, sr3 = librosa.load("213889__counter-gamer__the-cats-meow.wav")
+
+print("Meow 1 Duration:", round(len(audio)/sr, 2), "seconds")
+print("Meow 2 Duration:", round(len(audio2)/sr2, 2), "seconds")
+print("Meow 3 Duration:", round(len(audio3)/sr3, 2), "seconds")
+
+print("Sample Rate:", sr, "Hz")
+print("Audio Shape:", audio.shape)
+
+pitches, magnitudes = librosa.piptrack(y=audio, sr=sr)
+pitch_over_time = []
+for t in range(pitches.shape[1]):
+    index = magnitudes[:, t].argmax()
+    pitch = pitches[index, t]
+    pitch_over_time.append(pitch)
+plt.figure(figsize=(10, 4))
+plt.plot(pitch_over_time, label='Pitch (Hz)',color='skyblue')
+plt.xlabel('Time (frames)')
+plt.ylabel('Pitch (Hz)')
+plt.title('Pitch meow 1 sound')
+plt.legend()
+plt.grid()
+#plt.show()
+
+
+
+
+print("Sample Rate:", sr2, "Hz")
+print("Audio Shape:", audio2.shape)
+pitches2, magnitudes2 = librosa.piptrack(y=audio2, sr=sr2)
+pitch_over_time2 = []
+for t in range(pitches2.shape[1]):
+    index = magnitudes2[:, t].argmax()
+    pitch = pitches2[index, t]
+    pitch_over_time2.append(pitch)
+plt.figure(figsize=(10, 4))
+plt.subplot(2, 1, 1)
+plt.plot(pitch_over_time2, label='Pitch (Hz)',color='salmon')
+plt.xlabel('Time (frames)')
+plt.ylabel('Pitch (Hz)')
+
+plt.legend()
+plt.grid()
+plt.tight_layout()
+# plt.show()
+
+print("Sample Rate:", sr3, "Hz")
+print("Audio Shape:", audio3.shape)
+pitches3, magnitudes3 = librosa.piptrack(y=audio3, sr=sr3)
+pitch_over_time3 = []
+for t in range(pitches3.shape[1]):
+    index = magnitudes3[:, t].argmax()
+    pitch = pitches3[index, t]
+    pitch_over_time3.append(pitch)
+plt.figure(figsize=(10, 4))
+plt.subplot(2, 1, 1)
+plt.plot(pitch_over_time3, label='Pitch (Hz)',color='green')
+plt.xlabel('Time (frames)')
+plt.ylabel('Pitch (Hz)')
+
+plt.legend()
+plt.grid()
+plt.tight_layout()
+# plt.show()
+
+avg1 = round(np.mean(pitch_over_time), 2)
+avg2 = round(np.mean(pitch_over_time2), 2)
+avg3 = round(np.mean(pitch_over_time3), 2)
+print("=== AVERAGE PITCH COMPARISON ===")
+print("Meow 1 avg pitch:", avg1, "Hz")
+print("Meow 2 avg pitch:", avg2, "Hz")
+print("Meow 3 avg pitch:", avg3, "Hz")
+
+
+
+
+
+
+
+
+
+
+

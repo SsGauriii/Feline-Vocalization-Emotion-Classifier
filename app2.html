@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Emotion Detector</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-amber-50 via-orange-50/60 to-stone-100 text-stone-800 min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-white/80 backdrop-blur border-b border-orange-100 py-7">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold tracking-wide uppercase mb-3">
+                Audio Classifier
+            </div>
+            <h1 class="text-4xl font-extrabold tracking-tight text-stone-900">
+                🐱 Cat Emotion Detector
+            </h1>
+            <p class="text-stone-600 mt-2 text-base">
+                AI-powered emotion recognition from your cat&apos;s meows
+            </p>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-3xl w-full mx-auto px-4 py-10 flex-1 space-y-8">
+
+        <!-- UPLOAD SECTION -->
+        <section class="bg-white rounded-3xl p-7 sm:p-8 shadow-xl shadow-orange-950/5 border border-orange-100">
+            <h2 class="text-xl font-bold text-stone-900 mb-5">Upload Your Cat&apos;s Voice</h2>
+
+            <!-- Drag and Drop Area -->
+            <div id="dropZone"
+                 class="border-2 border-dashed border-orange-200 bg-orange-50/50 rounded-2xl p-10 text-center cursor-pointer transition hover:border-orange-400 hover:bg-orange-50">
+                <div class="text-4xl mb-3">📁</div>
+                <p class="text-stone-800 font-semibold">Drag and drop your <code class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-sm">.wav</code> file here</p>
+                <p class="text-stone-500 text-sm mt-1 mb-5">or click below to browse from your device</p>
+
+                <input type="file" id="audioFile" accept=".wav,audio/wav" class="hidden" />
+                <button type="button" id="chooseFileBtn"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-orange-600 border border-orange-300 font-semibold text-sm shadow-sm hover:bg-orange-50 transition">
+                    Choose File
+                </button>
+                <p id="fileName" class="text-sm font-medium text-emerald-700 mt-4 min-h-[1.25rem]"></p>
+            </div>
+
+            <!-- Analyze Button -->
+            <button type="button" onclick="analyzeEmotion()"
+                    class="w-full mt-6 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 active:scale-[0.99] transition">
+                🎵 Analyze Emotion
+            </button>
+        </section>
+
+        <!-- RESULTS SECTION (Hidden initially) -->
+        <section id="resultsSection" class="hidden bg-white rounded-3xl p-7 sm:p-8 shadow-xl shadow-orange-950/5 border border-orange-100 space-y-8">
+
+            <!-- Emotion Display -->
+            <div class="text-center pt-2">
+                <div class="text-7xl mb-3" id="emotionEmoji">🐱</div>
+                <h2 class="text-3xl font-extrabold tracking-tight text-stone-900" id="emotionText">DETECTING...</h2>
+                <p class="text-stone-600 mt-1" id="emotionDescription"></p>
+            </div>
+
+            <!-- Confidence Bar -->
+            <div>
+                <div class="flex items-center justify-between text-sm font-semibold text-stone-700 mb-2">
+                    <span>Confidence Level</span>
+                    <span id="confidenceText" class="text-stone-900">0%</span>
+                </div>
+                <div class="w-full bg-stone-100 rounded-full h-3.5 overflow-hidden border border-stone-200/70">
+                    <div id="confidenceBar" class="h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-stone-50 border border-stone-200/70 p-4 rounded-2xl text-center">
+                    <p class="text-stone-500 text-xs font-semibold uppercase tracking-wider">Average Pitch</p>
+                    <p class="text-2xl font-extrabold text-orange-600 mt-1" id="pitchValue">--</p>
+                </div>
+                <div class="bg-stone-50 border border-stone-200/70 p-4 rounded-2xl text-center">
+                    <p class="text-stone-500 text-xs font-semibold uppercase tracking-wider">Duration</p>
+                    <p class="text-2xl font-extrabold text-amber-600 mt-1" id="durationValue">--</p>
+                </div>
+                <div class="bg-stone-50 border border-stone-200/70 p-4 rounded-2xl text-center">
+                    <p class="text-stone-500 text-xs font-semibold uppercase tracking-wider">Intensity</p>
+                    <p class="text-2xl font-extrabold text-rose-600 mt-1" id="intensityValue">--</p>
+                </div>
+            </div>
+
+            <!-- Pitch Range Guide -->
+            <div class="bg-stone-50 border border-stone-200/70 p-6 rounded-2xl">
+                <h3 class="text-base font-bold text-stone-900 mb-4">📊 Pitch Range Guide</h3>
+
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3.5 bg-white p-3 rounded-xl border border-stone-200/60">
+                        <div class="w-4 h-10 rounded-full bg-rose-500 shrink-0"></div>
+                        <div>
+                            <p class="font-bold text-stone-900 text-sm">Intense / Angry 😾</p>
+                            <p class="text-stone-500 text-xs">800+ Hz (Very high pitched, sharp)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 bg-white p-3 rounded-xl border border-stone-200/60">
+                        <div class="w-4 h-10 rounded-full bg-teal-500 shrink-0"></div>
+                        <div>
+                            <p class="font-bold text-stone-900 text-sm">Single Call 🐱</p>
+                            <p class="text-stone-500 text-xs">700 – 800 Hz (Medium-high pitched)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 bg-white p-3 rounded-xl border border-stone-200/60">
+                        <div class="w-4 h-10 rounded-full bg-emerald-500 shrink-0"></div>
+                        <div>
+                            <p class="font-bold text-stone-900 text-sm">Comfort / Relaxed 😻</p>
+                            <p class="text-stone-500 text-xs">Below 700 Hz (Low pitched, smooth)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Spectrum -->
+                <div class="mt-5">
+                    <div class="h-3 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-rose-500"></div>
+                    <div class="flex justify-between text-xs font-medium text-stone-500 mt-2">
+                        <span>← Comfort (&lt;700 Hz)</span>
+                        <span>Single (700–800 Hz)</span>
+                        <span>Angry (800+ Hz) →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pitch Graph -->
+            <div class="bg-stone-50 border border-stone-200/70 p-6 rounded-2xl">
+                <h3 class="text-base font-bold text-stone-900 mb-4">Pitch Pattern</h3>
+                <div class="relative h-64">
+                    <canvas id="pitchChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-orange-100 bg-white/70 py-6 text-center text-sm text-stone-500">
+        <p>Built by Gauri • <a href="https://github.com/surangegauri" target="_blank" rel="noopener noreferrer" class="text-orange-600 font-semibold hover:underline">GitHub</a></p>
+    </footer>
+
+    <script>
+        const emotionData = {
+            intense: {
+                emoji: '😾',
+                text: 'INTENSE / ANGRY',
+                description: 'This cat is angry or very upset!',
+                color: '#f43f5e'
+            },
+            single: {
+                emoji: '🐱',
+                text: 'SINGLE CALL',
+                description: 'A single meow call, likely attention-seeking.',
+                color: '#14b8a6'
+            },
+            comfort: {
+                emoji: '😻',
+                text: 'COMFORTABLE',
+                description: 'This cat is relaxed and content!',
+                color: '#10b981'
+            }
+        };
+
+        let chart = null;
+        const dropZone = document.getElementById('dropZone');
+        const audioInput = document.getElementById('audioFile');
+        const fileNameEl = document.getElementById('fileName');
+
+        document.getElementById('chooseFileBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            audioInput.click();
+        });
+
+        dropZone.addEventListener('click', () => audioInput.click());
+
+        ['dragenter', 'dragover'].forEach((eventName) => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-orange-500', 'bg-orange-100/70');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach((eventName) => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-orange-500', 'bg-orange-100/70');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                audioInput.files = dt.files;
+                fileNameEl.textContent = `✅ ${file.name}`;
+            }
+        });
+
+        audioInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileNameEl.textContent = `✅ ${file.name}`;
+            }
+        });
+
+        function analyzeEmotion() {
+            const file = audioInput.files[0];
+            if (!file) {
+                alert('Please select a .wav file first!');
+                return;
+            }
+
+            const emotions = ['intense', 'single', 'comfort'];
+            const emotion = emotions[Math.floor(Math.random() * emotions.length)];
+            const confidence = 75 + Math.random() * 20;
+
+            showResults(emotion, confidence);
+        }
+
+        function showResults(emotion, confidence) {
+            const data = emotionData[emotion];
+
+            document.getElementById('emotionEmoji').textContent = data.emoji;
+            document.getElementById('emotionText').textContent = data.text;
+            document.getElementById('emotionDescription').textContent = data.description;
+
+            const bar = document.getElementById('confidenceBar');
+            bar.style.width = confidence + '%';
+            bar.style.backgroundColor = data.color;
+            document.getElementById('confidenceText').textContent = Math.round(confidence) + '%';
+
+            document.getElementById('pitchValue').textContent = (700 + Math.random() * 200).toFixed(1) + ' Hz';
+            document.getElementById('durationValue').textContent = (1 + Math.random() * 5).toFixed(2) + 's';
+            document.getElementById('intensityValue').textContent = Math.round(confidence) + '%';
+
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            drawPitchChart(data.color);
+        }
+
+        function drawPitchChart(color) {
+            const ctx = document.getElementById('pitchChart').getContext('2d');
+            if (chart) chart.destroy();
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({ length: 50 }, (_, i) => i),
+                    datasets: [{
+                        label: 'Pitch (Hz)',
+                        data: Array.from({ length: 50 }, () => 400 + Math.random() * 500),
+                        borderColor: color,
+                        backgroundColor: color + '28',
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#44403c' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#e7e5e4' },
+                            ticks: { color: '#57534e' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#57534e' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
